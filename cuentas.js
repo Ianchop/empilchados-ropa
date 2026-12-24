@@ -1,6 +1,6 @@
 // Las cuentas: quién puede entrar, con su correo y su contraseña. Las verifica Firebase, de Google.
 // La llave de GitHub, con la que se guarda la ropa, está en su base de datos y sólo la pueden leer los correos habilitados (cuentas/firestore.rules).
-import { Falla, LOCAL, sesion, recordar } from './nube.js?v=099511a9';
+import { Falla, LOCAL, sesion, recordar } from './nube.js?v=efe6f82f';
 export const PROYECTO = 'empilchados-acceso', WEB = 'AIzaSyCrxhqeDlLuH1isSPkOBBByz-DApvFZSfk';                                                                   // el proyecto de Firebase y su clave web, que es pública: sólo dice a qué proyecto se le habla
 const ID = LOCAL ? '/identidad' : 'https://identitytoolkit.googleapis.com', FICHA = LOCAL ? '/identidad' : 'https://securetoken.googleapis.com', BASE = `${LOCAL ? '/base' : 'https://firestore.googleapis.com'}/v1/projects/${LOCAL ? 'ensayo' : PROYECTO}/databases/(default)/documents/`;
 let ficha = null, hasta = 0, pidiendo = null;                                                           // dura una hora; se pide otra con lo que quedó guardado al entrar

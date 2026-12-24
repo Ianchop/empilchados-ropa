@@ -1,9 +1,9 @@
 // Corregir una prenda con el dedo: mover los puntos, arreglar el recorte, girar la foto y encuadrar las que van sin 3D.
-import { traer } from './nube.js?v=099511a9';
-import { $, $$, app, hoja, esc, PANTALLAS, HACER, P, volver, aCasa, abrirHoja, cerrarHoja, cartel } from './comun.js?v=099511a9';
-import { B, C, color, borradorDe, corregido, irDe } from './subir.js?v=099511a9';
-import { dibujo, forma, puntosDe, guias, dondeVa } from './formas.js?v=099511a9';
-import { encuadrar } from './fotos.js?v=099511a9';
+import { traer } from './nube.js?v=efe6f82f';
+import { $, $$, app, hoja, esc, PANTALLAS, HACER, P, volver, aCasa, abrirHoja, cerrarHoja, cartel } from './comun.js?v=efe6f82f';
+import { B, C, color, borradorDe, corregido, irDe } from './subir.js?v=efe6f82f';
+import { dibujo, forma, puntosDe, guias, dondeVa } from './formas.js?v=efe6f82f';
+import { encuadrar } from './fotos.js?v=efe6f82f';
 
 const res = (id) => C.get(id)?.res, fotoRes = (id, k, lado) => res(id)?.fotos?.[k]?.[lado], cl = (v, a, b) => Math.min(b, Math.max(a, v)), DE = { frente: 'adelante', espalda: 'atrás' };
 const topeListo = (hace) => `<header class="tope"><button type="button" data-hace="volver">Cancelar</button><button type="button" data-hace="${hace}">Listo</button></header>`;
@@ -93,6 +93,6 @@ PANTALLAS.encuadre = (x) => {
   cu.addEventListener('pointermove', (v) => { const t = toques.get(v.pointerId); if (!t) return; const dx = v.clientX - t.x, dy = v.clientY - t.y; t.x = v.clientX; t.y = v.clientY; if (toques.size === 2 && g) acercar(g.z * entre() / Math.max(20, g.d)); else if (toques.size === 1) correr(dx, dy); });
   const fin = (v) => { toques.delete(v.pointerId); g = null; }; cu.addEventListener('pointerup', fin); cu.addEventListener('pointercancel', fin); ra.oninput = () => acercar(+ra.value);
   const ojo = new ResizeObserver(pintar); ojo.observe(cu);
-  listos.encuadre = async (b) => { b.disabled = true; const r = await encuadrar(f.blob, e).catch(() => null); if (!r) { b.disabled = false; return cartel('No pude recortar la foto. Probá con otra.'); } f.enc = { dx: e.dx, dy: e.dy, zoom: e.zoom }; f.mini = r.mini; const { cajon } = await import('./nube.js?v=099511a9'); await cajon.guardar(d); volver(); };
+  listos.encuadre = async (b) => { b.disabled = true; const r = await encuadrar(f.blob, e).catch(() => null); if (!r) { b.disabled = false; return cartel('No pude recortar la foto. Probá con otra.'); } f.enc = { dx: e.dx, dy: e.dy, zoom: e.zoom }; f.mini = r.mini; const { cajon } = await import('./nube.js?v=efe6f82f'); await cajon.guardar(d); volver(); };
   pintar(); return { alIrse() { ojo.disconnect(); URL.revokeObjectURL(u); listos.encuadre = null; } };
 };
