@@ -1,0 +1,35 @@
+# Guarda en GitHub los programas y modelos que usa el motor, para que cada prenda no los tenga que bajar.
+# GitHub borra lo que no se usa en una semana: por eso corre cada cinco días. Si faltan, la prenda se arma igual, con medio minuto más.
+name: Guardar las herramientas
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/**']
+  schedule:
+    - cron: '17 8 */5 * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  guardar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Abriendo el motor
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Ianchop/motor-ropa
+          ssh-key: ${{ secrets.MOTOR_LLAVE }}
+          persist-credentials: false
+          path: motor
+      - name: Preparando Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+      - name: Buscando lo guardado
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: herramientas
+          key: herramientas-${{ hashFiles('motor/celular/nube/herramientas.py', 'motor/celular/nube/requisitos.txt') }}
+      - name: Bajando lo que falta
+        run: python motor/celular/nube/herramientas.py
