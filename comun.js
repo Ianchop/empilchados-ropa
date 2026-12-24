@@ -1,6 +1,6 @@
 // Lo que comparten todas las pantallas: moverse de una a otra, la hoja de abajo, los carteles y los textos.
-import { N, pendientes, alDia, traer, sesion } from './nube.js?v=efe6f82f';
-import { esc } from './formas.js?v=efe6f82f';
+import { N, pendientes, alDia, traer, sesion } from './nube.js?v=7cda7200';
+import { esc } from './formas.js?v=7cda7200';
 export { esc };
 export const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)], espera = (ms) => new Promise((r) => setTimeout(r, ms));
 export const app = $('#app'), hoja = $('#hoja');

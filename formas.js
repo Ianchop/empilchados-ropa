@@ -1,6 +1,6 @@
 // Los dibujos de cada prenda, los consejos para la foto y los puntos que se pueden corregir.
-import { DIBUJOS } from './dibujos.js?v=efe6f82f';
-import { TIPOS } from './tipos.js?v=efe6f82f';
+import { DIBUJOS } from './dibujos.js?v=7cda7200';
+import { TIPOS } from './tipos.js?v=7cda7200';
 export const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 export const forma = (d) => TIPOS[d.tipo].forma;
 export const TALLES = { arriba: ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', 'Único'], pantalon: ['34', '36', '38', '40', '42', '44', '46', '48', '50', '52'], zapatilla: ['34', '35', '36', '37', '38', '39', '40', '41', '42', '43', '44', '45'] };

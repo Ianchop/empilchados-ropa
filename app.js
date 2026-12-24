@@ -1,12 +1,12 @@
 // La pantalla del dueño de Empilchados: la ropa que hay, sin stock, precios, talles, eliminar y subir prendas nuevas.
-import { PAGINA, N, entro, vence, sesion, recordar, salir, pendientes, refrescar, enviar, guardar, alCambiar, alDia, mirarPagina, mover, archivosDe, borrarRama, vista } from './nube.js?v=efe6f82f';
-import { $, $$, app, hoja, esc, espera, PANTALLAS, HACER, P, mostrar, ir, volver, aCasa, repintar, tope, abrirHoja, cerrarHoja, preguntar, cartel, problema, conBoton, estado, pintarEstado, aPrecio, campoPrecio, campoTexto, ponerFotos, marcha } from './comun.js?v=efe6f82f';
-import { abrirPagina, ropa, deClave, esZapa, fotosDe, conFoto, enlace, precioT, tallesT, notaT, ponerStock, talleAgotado, colorAgotado, cambiarTalles, cambiarDato, eliminar, reponer } from './ropa.js?v=efe6f82f';
-import { TALLES, ordenar } from './formas.js?v=efe6f82f';
-import { B, abrirBorradores, enCamino, filaCamino, mirarNube, hayTrabajo, publicada, tirar } from './subir.js?v=efe6f82f';
-import './corregir.js?v=efe6f82f';
-import './acceso.js?v=efe6f82f';
-import { revisarAcceso } from './cuentas.js?v=efe6f82f';
+import { PAGINA, N, entro, vence, sesion, recordar, salir, pendientes, refrescar, enviar, guardar, alCambiar, alDia, mirarPagina, mover, archivosDe, borrarRama, vista } from './nube.js?v=7cda7200';
+import { $, $$, app, hoja, esc, espera, PANTALLAS, HACER, P, mostrar, ir, volver, aCasa, repintar, tope, abrirHoja, cerrarHoja, preguntar, cartel, problema, conBoton, estado, pintarEstado, aPrecio, campoPrecio, campoTexto, ponerFotos, marcha } from './comun.js?v=7cda7200';
+import { abrirPagina, ropa, deClave, esZapa, fotosDe, conFoto, enlace, precioT, tallesT, notaT, ponerStock, talleAgotado, colorAgotado, cambiarTalles, cambiarDato, eliminar, reponer } from './ropa.js?v=7cda7200';
+import { TALLES, ordenar } from './formas.js?v=7cda7200';
+import { B, abrirBorradores, enCamino, filaCamino, mirarNube, hayTrabajo, publicada, tirar } from './subir.js?v=7cda7200';
+import './corregir.js?v=7cda7200';
+import './acceso.js?v=7cda7200';
+import { revisarAcceso } from './cuentas.js?v=7cda7200';
 
 // ---------- la lista ----------
 let filtro = 'todo', busca = '', claves = []; const FILAS = new Map();

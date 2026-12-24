@@ -47,7 +47,7 @@ section>h2{margin-bottom:14px}
 
 /* --- la lista --- */
 .busca{margin:34px 0 12px}
-input[type=text],input[type=search],input[type=password],input[type=email],select,textarea{width:100%;min-height:54px;padding:12px 14px;border:2px solid var(--linea);border-radius:var(--r);background:var(--papel);font-size:17px;font-weight:500;-webkit-appearance:none;appearance:none}
+input[type=text],input[type=search],input[type=password],input[type=email],input[type=date],select,textarea{width:100%;min-height:54px;padding:12px 14px;border:2px solid var(--linea);border-radius:var(--r);background:var(--papel);font-size:17px;font-weight:500;-webkit-appearance:none;appearance:none}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--violeta)}
 select{padding-right:44px;background:var(--papel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.5 5.5L8 11l5.5-5.5' fill='none' stroke='%230a0a0b' stroke-width='2.4'/%3E%3C/svg%3E") right 16px center/15px no-repeat}
 input::placeholder{color:#74747d}
@@ -70,7 +70,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none}
 .fila.sin strong{color:var(--gris)}
 .corte{padding:30px 0 12px}
 .vacio{padding:26px 0;color:var(--gris)}
-.pie-casa{margin-top:36px}
+.pie-casa{margin-top:36px;padding-bottom:84px}
 
 /* la llave de stock */
 .llave{display:grid;justify-items:center;gap:5px;min-width:70px;min-height:72px;align-content:center;font-size:13px;font-weight:700;line-height:1.1;color:var(--gris)}
@@ -236,6 +236,7 @@ dialog>.enlace{display:block;margin:12px auto 0;text-align:center}
 .malo:empty{display:none}
 .entrada .boton{margin-top:14px}
 .entrada .campo{margin-bottom:4px}
+input[type=date]{-webkit-appearance:none;appearance:none;min-width:0}
 .entrada .campo+.campo{margin-top:18px}
 .entrada .ver{display:block}
 .entrada>.enlace{align-self:flex-start;margin-top:14px}

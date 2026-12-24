@@ -1,5 +1,5 @@
 // La prenda en 3D con la misma escena de la página, para verla antes de publicarla. Se gira arrastrando.
-import { PAGINA, traer } from './nube.js?v=efe6f82f';
+import { PAGINA, traer } from './nube.js?v=7cda7200';
 export async function colgar(caja, res) {
   const f = res.ficha, urls = {}, de = (n) => res.archivos['ropa/3d/' + n], cols = f.colores.filter((c) => de(c.tex + '.webp'));
   await Promise.all([traer(de(f.id + '.bin'), 'application/octet-stream').then((u) => { urls[f.id + '.bin'] = u; }), ...cols.map((c, i) => traer(de((i ? c.tex : c.tex + '-g') + '.webp')).then((u) => { urls[c.tex + '.webp'] = urls[c.tex + '-g.webp'] = u; }))]);
