@@ -1,10 +1,10 @@
 // Subir una prenda: elegir qué es, sacarle las fotos, esperar a que se arme en 3D y ponerla en la página.
-import { RAIZ, vista, pedir, subir, traer, mover, archivosDe, ramas, leerCarga, mandarCarga, ponerRama, borrarRama, fotosDe as guardadas, corrida, cajon, N } from './nube.js?v=4beda544';
-import { $, $$, app, hoja, esc, PANTALLAS, HACER, P, ir, aCasa, repintar, tope, abrirHoja, cerrarHoja, preguntar, cartel, problema, conBoton, ponerFotos, campoPrecio, campoTexto, falta, aPrecio, mayus, minus, yla } from './comun.js?v=4beda544';
-import { FRESCAS, claveDe, deClave } from './ropa.js?v=4beda544';
-import { TIPOS, MANGAS, CUELLOS, TELAS } from './tipos.js?v=4beda544';
-import { TALLES, CONSEJOS, dibujo, forma, ordenar } from './formas.js?v=4beda544';
-import { preparar, encuadrar } from './fotos.js?v=4beda544';
+import { RAIZ, vista, pedir, subir, traer, mover, archivosDe, ramas, leerCarga, mandarCarga, ponerRama, borrarRama, fotosDe as guardadas, corrida, cajon, N } from './nube.js?v=099511a9';
+import { $, $$, app, hoja, esc, PANTALLAS, HACER, P, ir, aCasa, repintar, tope, abrirHoja, cerrarHoja, preguntar, cartel, problema, conBoton, ponerFotos, campoPrecio, campoTexto, falta, aPrecio, mayus, minus, yla } from './comun.js?v=099511a9';
+import { FRESCAS, claveDe, deClave } from './ropa.js?v=099511a9';
+import { TIPOS, MANGAS, CUELLOS, TELAS } from './tipos.js?v=099511a9';
+import { TALLES, CONSEJOS, dibujo, forma, ordenar } from './formas.js?v=099511a9';
+import { preparar, encuadrar } from './fotos.js?v=099511a9';
 
 export const B = new Map(), C = new Map();                                                                 // B: borradores de este celular · C: lo que hay en la nube de cada prenda { sha, pedido, res, corrida }
 const SUBE = new Map(), PREPARA = new Set(), LADOS = ['frente', 'espalda'], QUE = { frente: 'adelante', espalda: 'atrás' };
@@ -155,7 +155,7 @@ function pintarPie() {
 }
 async function colgarla(res) {
   const caja = $('.lente', app), yo = A;
-  try { const { colgar } = await import('./vista3d.js?v=4beda544'), v = await colgar(caja, res); if (!v) return; if (A !== yo || !caja.isConnected) return v.cerrar(); yo.vista = v; $('.espera', caja)?.remove(); caja.addEventListener('giro', () => marcarLado(v.atras())); }
+  try { const { colgar } = await import('./vista3d.js?v=099511a9'), v = await colgar(caja, res); if (!v) return; if (A !== yo || !caja.isConnected) return v.cerrar(); yo.vista = v; $('.espera', caja)?.remove(); caja.addEventListener('giro', () => marcarLado(v.atras())); }
   catch (e) {                                                                                               // sin 3D en este celular: las dos fotos que ve la tienda
     console.warn(e); if (!caja.isConnected) return; const t = res.ficha.colores[0].tex; caja.className = 'lente fija'; caja.innerHTML = ['', '-atras'].map((a) => `<img data-huella="${res.archivos[`ropa/img/prendas/${t}${a}.webp`]}" alt="">`).join(''); $('.lados', app)?.remove(); ponerFotos(caja);
   }

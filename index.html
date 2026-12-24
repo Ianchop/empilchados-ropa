@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' blob: data:; connect-src 'self' blob: https://api.github.com; manifest-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' blob: data:; connect-src 'self' blob: https://api.github.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; manifest-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <title>Tu ropa, Empilchados</title>
@@ -12,7 +12,8 @@
 <meta name="apple-mobile-web-app-title" content="Empilchados">
 <link rel="icon" href="icono.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icono-180.png">
-<link rel="stylesheet" href="app.css?v=4beda544">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="app.css?v=099511a9">
 </head>
 <body>
 <main id="app"><p class="cargando">Cargando</p></main>
@@ -21,6 +22,6 @@
 <input type="file" id="camara" accept="image/*" capture="environment" hidden>
 <input type="file" id="galeria" accept="image/*" hidden>
 <noscript><p class="cargando">Hace falta un navegador actualizado para entrar.</p></noscript>
-<script src="app.js?v=4beda544" type="module"></script>
+<script src="app.js?v=099511a9" type="module"></script>
 </body>
 </html>

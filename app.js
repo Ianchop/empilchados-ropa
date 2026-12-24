@@ -1,10 +1,12 @@
 // La pantalla del dueño de Empilchados: la ropa que hay, sin stock, precios, talles, eliminar y subir prendas nuevas.
-import { PAGINA, N, entro, pase, vence, recordar, salir, pendientes, descifrar, pedir, refrescar, enviar, guardar, alCambiar, alDia, mirarPagina, mover, archivosDe, borrarRama, vista } from './nube.js?v=4beda544';
-import { $, $$, app, hoja, esc, espera, PANTALLAS, HACER, P, mostrar, ir, volver, aCasa, repintar, tope, abrirHoja, cerrarHoja, preguntar, cartel, problema, conBoton, estado, pintarEstado, aPrecio, campoPrecio, campoTexto, ponerFotos, marcha } from './comun.js?v=4beda544';
-import { abrirPagina, ropa, deClave, esZapa, fotosDe, conFoto, enlace, precioT, tallesT, notaT, ponerStock, talleAgotado, colorAgotado, cambiarTalles, cambiarDato, eliminar, reponer } from './ropa.js?v=4beda544';
-import { TALLES, ordenar } from './formas.js?v=4beda544';
-import { B, abrirBorradores, enCamino, filaCamino, mirarNube, hayTrabajo, publicada, tirar } from './subir.js?v=4beda544';
-import './corregir.js?v=4beda544';
+import { PAGINA, N, entro, vence, sesion, recordar, salir, pendientes, refrescar, enviar, guardar, alCambiar, alDia, mirarPagina, mover, archivosDe, borrarRama, vista } from './nube.js?v=099511a9';
+import { $, $$, app, hoja, esc, espera, PANTALLAS, HACER, P, mostrar, ir, volver, aCasa, repintar, tope, abrirHoja, cerrarHoja, preguntar, cartel, problema, conBoton, estado, pintarEstado, aPrecio, campoPrecio, campoTexto, ponerFotos, marcha } from './comun.js?v=099511a9';
+import { abrirPagina, ropa, deClave, esZapa, fotosDe, conFoto, enlace, precioT, tallesT, notaT, ponerStock, talleAgotado, colorAgotado, cambiarTalles, cambiarDato, eliminar, reponer } from './ropa.js?v=099511a9';
+import { TALLES, ordenar } from './formas.js?v=099511a9';
+import { B, abrirBorradores, enCamino, filaCamino, mirarNube, hayTrabajo, publicada, tirar } from './subir.js?v=099511a9';
+import './corregir.js?v=099511a9';
+import './acceso.js?v=099511a9';
+import { revisarAcceso } from './cuentas.js?v=099511a9';
 
 // ---------- la lista ----------
 let filtro = 'todo', busca = '', claves = []; const FILAS = new Map();
@@ -46,7 +48,7 @@ PANTALLAS.casa = () => {
   <section class="camino" hidden><h2>Todavía no están en la página</h2><ul></ul></section>
   <div class="busca"><input type="search" aria-label="Buscar por nombre" placeholder="Buscar por nombre" autocomplete="off" enterkeyhint="search" value="${esc(busca)}"></div>
   <div class="filtros" role="group" aria-label="Qué ropa ver"></div><ul class="filas"></ul><h3 class="corte" hidden>Sólo están en Armá tu look</h3><ul class="filas" hidden></ul><p class="vacio" hidden></p>
-  <p class="pie-casa"><button type="button" class="enlace" data-hace="salir">Salir en este celular</button></p></div>`;
+  <p class="pie-casa">${sesion()?.admin ? '<button type="button" class="enlace" data-hace="cuentas">Cuentas</button>' : ''}<button type="button" class="enlace" data-hace="salir">Cerrar sesión</button></p></div>`;
   $('.busca input', app).oninput = (e) => { busca = e.target.value; elegir(); pintarFilas(); };
   elegir(); pintarFiltros(); pintarFilas(); pintarCamino(); pintarEstado(resumen());
   let habia = ropa().lista.map((c) => c.clave + +c.oculta).join();
@@ -57,7 +59,7 @@ HACER.abrir = (d) => ir('prenda', { k: d.k });
 HACER.stock = (d) => { const c = deClave(d.k); if (c) ponerStock(c, c.sin); };
 HACER.reponer = (d) => { const c = deClave(d.k); if (!c) return; reponer(c); cartel(`${c.nombre}: vuelve a la página.`); };
 HACER.empujar = () => guardar({ q: 'tocar' }, true);
-HACER.salir = async () => { if (await preguntar('¿Salir en este celular?', 'Para volver a entrar vas a necesitar el enlace y la clave.' + (pendientes() ? ' Hay cambios que todavía no se guardaron y se pierden.' : '') + (B.size ? ' Las prendas que quedaron sin terminar se borran.' : ''), 'Salir')) { for (const id of [...B.keys()]) await tirar(id); salir(); location.reload(); } };
+HACER.salir = async () => { if (await preguntar('¿Cerrar la sesión?', 'Para volver a entrar vas a necesitar tu correo y tu contraseña.' + (pendientes() ? ' Hay cambios que todavía no se guardaron y se pierden.' : '') + (B.size ? ' Las prendas que quedaron sin terminar se borran.' : ''), 'Cerrar sesión')) { for (const id of [...B.keys()]) await tirar(id); salir(); location.reload(); } };
 
 // ---------- una prenda ----------
 PANTALLAS.prenda = (x) => {
@@ -109,45 +111,31 @@ export function elegirTalles(forma, tiene, listo) {
 }
 HACER['editar-talles'] = () => { const c = deClave(P.k); if (c) elegirTalles(esZapa(c) ? 'zapatilla' : c.grupo === 'pantalones' ? 'pantalon' : 'arriba', c.talles, (l) => { const q = deClave(P.k); if (q) cambiarTalles(q, l); }); };
 
-// ---------- entrar ----------
-const pedazo = (n) => new URLSearchParams(location.hash.slice(1)).get(n);
-PANTALLAS.entrar = () => {
-  const k = pedazo('k'), marca = `<img src="${PAGINA}img/logo.svg" alt="Empilchados" width="1003" height="410">`;
-  if (!k) { app.innerHTML = `<div class="entrada">${marca}<h1 tabindex="-1">Tu ropa</h1><p>Para entrar, abrí el enlace que te pasaron por WhatsApp.</p></div>`; return {}; }
-  app.innerHTML = `<div class="entrada">${marca}<h1 tabindex="-1">Tu ropa</h1><p>Escribí la clave que te pasaron. Se pide una sola vez en este celular.</p><form novalidate><label class="campo"><span>Clave</span><input type="text" name="clave" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go"></label><p class="malo" role="alert"></p><button class="boton">Entrar</button></form></div>`;
-  $('form', app).onsubmit = async (e) => {
-    e.preventDefault(); const i = $('input', app), b = $('.boton', app), m = $('.malo', app); if (!i.value.trim()) { m.textContent = 'Escribí la clave.'; return i.focus(); } m.textContent = ''; b.disabled = true; b.textContent = 'Entrando';
-    try {
-      let p; try { p = JSON.parse(await descifrar(k, i.value)); } catch (x) { m.textContent = x.message === 'enlace cortado' ? 'El enlace llegó cortado. Pedí que te lo manden de nuevo.' : 'Esa no es la clave. Fijate y probá de nuevo.'; i.select(); return; }
-      try { await pedir('GET', '', null, { con: p.t }); } catch (x) { m.textContent = problema(x); return; }
-      const v = pase(); recordar({ ...p, k: k.slice(-16), viejas: v ? [...(v.viejas || []), v.k].filter(Boolean).slice(-9) : [] }); await empezar();
-    } finally { if (b.isConnected) { b.disabled = false; b.textContent = 'Entrar'; } }
-  };
-  return {};
-};
-
 // ---------- arranque ----------
-let ultimo = { catalogo: 0, pagina: 0, nube: 0 }, corriendo = false;
+let ultimo = { catalogo: 0, pagina: 0, nube: 0, acceso: 0 }, corriendo = false;
 async function latido() {                                                                                   // cada tanto mira si se guardó, si ya se ve y cómo van las prendas que se están armando
-  if (document.hidden || corriendo || !entro()) return; corriendo = true; const a = Date.now(), toca = (k, ms) => a - ultimo[k] >= ms && (ultimo[k] = a);
+  if (document.hidden || corriendo || !entro() || !marcha.lista) return; corriendo = true; const a = Date.now(), toca = (k, ms) => a - ultimo[k] >= ms && (ultimo[k] = a);
   try {
+    if (toca('acceso', N.marcha === 'llave' ? 15000 : 600000)) await cuidarAcceso(); if (!entro()) return;
     if ((!N.pagina || !alDia()) && toca('pagina', 7000)) await mirarPagina();
     if (toca('nube', hayTrabajo() ? 6000 : 90000)) await mirarNube().catch(() => {});
     if (toca('catalogo', 90000)) await refrescar().catch(() => {});
     pintarEstado(P.p === 'casa' ? resumen() : ' ');
   } finally { corriendo = false; }
 }
-function avisoVence() { const h = vence(); if (!h) return; const d = Math.ceil((Date.parse(h + 'T12:00:00') - Date.now()) / 864e5); if (d <= 20) cartel(d <= 0 ? 'La llave venció. Pedí un enlace nuevo.' : `La llave vence en ${d === 1 ? 'un día' : d + ' días'}. Pedí un enlace nuevo antes.`); }
+/** si le quitaron el acceso o cambió la contraseña, vuelve a pedirlos; si se renovó la llave, sigue sin preguntar nada */
+async function cuidarAcceso() {
+  try { if (await revisarAcceso()) { await refrescar(); await enviar(); } }
+  catch (e) { if (e.tipo !== 'sesion' && e.tipo !== 'nohabilitado') return; if (e.tipo === 'nohabilitado') salir(); else recordar(null); marcha.lista = false; if (history.state?.n) history.replaceState(null, ''); mostrar({ p: 'entrar', aviso: e.tipo === 'sesion' ? 'Hay que iniciar sesión de nuevo.' : 'Ese correo ya no está habilitado.' }); }
+}
+function avisoVence() { const h = vence(); if (!h) return; const d = Math.ceil((Date.parse(h + 'T12:00:00') - Date.now()) / 864e5); if (d <= 20) cartel((d <= 0 ? 'La conexión con GitHub venció.' : `La conexión con GitHub vence en ${d === 1 ? 'un día' : d + ' días'}.`) + (sesion().admin ? ' Renovala en Cuentas.' : ' Avisale a quien te hizo la página para que la renueve.')); }
 async function empezar() {
   app.innerHTML = '<p class="cargando">Buscando tu ropa</p>';
   const cat = N.servidor ? null : refrescar(), nube = Promise.all([abrirBorradores(), cat]).then(() => Promise.race([mirarNube().catch(() => {}), espera(3000)]));      // se espera a saber cuáles se están armando: si aparecieran después, correrían la lista justo cuando va a tocar
   try { await Promise.all([abrirPagina(), cat, nube]); }
-  catch (e) { if (e.tipo === 'llave') { recordar(null); return mostrar({ p: 'entrar' }); } if (!e.tipo) console.error(e); app.innerHTML = `<div class="entrada"><h1 tabindex="-1">No pude abrir</h1><p>${esc(problema(e))}</p><button type="button" class="boton" data-hace="de-nuevo">Probar de nuevo</button></div>`; return; }
-  marcha.lista = true; mostrar(history.state?.p ? history.state : { p: 'casa' }); alCambiar(repintar); ultimo = { catalogo: 0, pagina: 0, nube: Date.now() }; latido(); enviar().catch(() => {}); avisoVence();
+  catch (e) { if (e.tipo === 'llave') { try { if (await revisarAcceso()) return empezar(); } catch (x) { if (x.tipo === 'sesion' || x.tipo === 'nohabilitado') { recordar(null); return mostrar({ p: 'entrar', aviso: problema({ tipo: 'sesion' }) }); } } if (sesion()?.admin) return mostrar({ p: 'cuentas' }); } if (!e.tipo) console.error(e); app.innerHTML = `<div class="entrada"><h1 tabindex="-1">No pude abrir</h1><p>${esc(problema(e))}</p><button type="button" class="boton" data-hace="de-nuevo">Probar de nuevo</button></div>`; return; }
+  marcha.lista = true; mostrar(history.state?.p ? history.state : { p: 'casa' }); alCambiar(repintar); ultimo = { catalogo: 0, pagina: 0, nube: Date.now(), acceso: 0 }; latido(); enviar().catch(() => {}); avisoVence();
 }
 HACER['de-nuevo'] = empezar;
-setInterval(latido, 2000); document.addEventListener('visibilitychange', () => { if (!document.hidden) { ultimo.catalogo = ultimo.nube = 0; latido(); } }); addEventListener('online', () => { ultimo.catalogo = 0; latido(); });
-addEventListener('hashchange', () => location.reload());
-if (!/iP(hone|ad|od)|Mac OS X.*Mobile/.test(navigator.userAgent)) { const l = document.createElement('link'); l.rel = 'manifest'; l.href = 'manifest.webmanifest'; document.head.append(l); }      // en iPhone el ícono se guarda con el enlace entero, que es lo que hace falta para volver a entrar
-if (location.hash === '#preparar') { const { preparar } = await import('./preparar.js?v=4beda544'); preparar(); }
-else { const k = (pedazo('k') || '').slice(-16), v = pase(); if (v && (!k || k === v.k || (v.viejas || []).includes(k))) empezar(); else mostrar({ p: 'entrar' }); }      // si llegó un enlace nuevo, pide la clave de ese
+setInterval(latido, 2000); document.addEventListener('visibilitychange', () => { if (!document.hidden) { ultimo.catalogo = ultimo.nube = ultimo.acceso = 0; latido(); } }); addEventListener('online', () => { ultimo.catalogo = 0; latido(); });
+if (entro()) empezar(); else mostrar({ p: sesion()?.admin ? 'cuentas' : 'entrar' });

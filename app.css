@@ -47,7 +47,7 @@ section>h2{margin-bottom:14px}
 
 /* --- la lista --- */
 .busca{margin:34px 0 12px}
-input[type=text],input[type=search],input[type=password],select,textarea{width:100%;min-height:54px;padding:12px 14px;border:2px solid var(--linea);border-radius:var(--r);background:var(--papel);font-size:17px;font-weight:500;-webkit-appearance:none;appearance:none}
+input[type=text],input[type=search],input[type=password],input[type=email],select,textarea{width:100%;min-height:54px;padding:12px 14px;border:2px solid var(--linea);border-radius:var(--r);background:var(--papel);font-size:17px;font-weight:500;-webkit-appearance:none;appearance:none}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--violeta)}
 select{padding-right:44px;background:var(--papel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.5 5.5L8 11l5.5-5.5' fill='none' stroke='%230a0a0b' stroke-width='2.4'/%3E%3C/svg%3E") right 16px center/15px no-repeat}
 input::placeholder{color:#74747d}
@@ -227,7 +227,7 @@ dialog>.enlace{display:block;margin:12px auto 0;text-align:center}
 .cartel :focus-visible{outline-color:#fff}
 .con-pie~.pie~.cartel,body:has(.pie) .cartel{bottom:calc(96px + env(safe-area-inset-bottom))}
 
-/* --- entrar y preparar --- */
+/* --- entrar y cuentas --- */
 .entrada{min-height:100svh;display:flex;flex-direction:column;justify-content:center;max-width:460px;margin:0 auto;padding:40px var(--lado)}
 .entrada img{width:150px;height:auto;margin-bottom:36px}
 .entrada h1{margin-bottom:12px}
@@ -235,6 +235,14 @@ dialog>.enlace{display:block;margin:12px auto 0;text-align:center}
 .malo{color:#a3003c;font-weight:600;margin:12px 0 4px}
 .malo:empty{display:none}
 .entrada .boton{margin-top:14px}
+.entrada .campo{margin-bottom:4px}
+.entrada .campo+.campo{margin-top:18px}
+.entrada .ver{display:block}
+.entrada>.enlace{align-self:flex-start;margin-top:14px}
+.mandado{margin:26px 0 8px}
+.cuentas li>div{min-width:0;padding:14px 0}
+.cuentas b{display:block;overflow-wrap:anywhere}
+.pie-casa{display:flex;flex-wrap:wrap;gap:6px 26px}
 .pasos{counter-reset:p;margin-top:26px}
 .pasos>li{counter-increment:p;position:relative;padding:0 0 34px 48px}
 .pasos>li::before{content:counter(p);position:absolute;left:0;top:-3px;font-weight:900;font-size:30px;letter-spacing:-.04em;color:var(--violeta)}

@@ -1,6 +1,6 @@
 // Habla con GitHub, que es donde vive la ropa: lee y guarda el catálogo, sube las fotos y mira cómo va cada prenda.
 export const PAGINA = '/demos/empilchados/', DUENO = 'Ianchop', REPO = 'empilchados-ropa';           // la página de la tienda, y el lugar donde se guarda la ropa
-const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);                                   // en la Mac se prueba con pruebas/github_falso.py
+export const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);                                   // en la Mac se prueba con pruebas/github_falso.py
 export const API = LOCAL ? '/api' : 'https://api.github.com', CASA = `/repos/${DUENO}/${REPO}`, RAIZ = new URL('.', import.meta.url).pathname;
 const FIRMA = { name: 'Empilchados', email: 'local@empilchados.invalid' };
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -10,13 +10,13 @@ const G = {
   leer(k) { try { return JSON.parse(localStorage.getItem('empilchados-' + k)); } catch { return null; } },
   poner(k, v) { try { if (v === null) localStorage.removeItem('empilchados-' + k); else localStorage.setItem('empilchados-' + k, JSON.stringify(v)); } catch {} },
 };
-let mio = G.leer('pase'), llave = mio && mio.t;                                                         // { t: llave, hasta: día en que vence, k: final del enlace con el que entró }
-export const entro = () => !!llave, pase = () => mio, vence = () => (mio && mio.hasta) || '';
-export function recordar(p) { mio = p; llave = p && p.t; G.poner('pase', p); }
+let mio = G.leer('sesion'), llave = mio && mio.t; G.poner('pase', null);                                // { correo, u: su cuenta, r: con lo que sigue abierta la sesión, admin, t: llave de GitHub, hasta: día en que vence }
+export const entro = () => !!(llave && mio.r), sesion = () => mio, vence = () => (mio && mio.hasta) || '';
+export function recordar(p) { mio = p; llave = p && p.t; G.poner('sesion', p); }
 export const salir = () => { recordar(null); G.poner('catalogo', null); G.poner('cola', null); };
 
 // ---------- pedidos ----------
-/** tipo: 'red' (sin internet o GitHub caído), 'llave' (venció o la cambiaron), 'espera' (demasiados pedidos), 'permiso' u 'otra' */
+/** tipo: 'red' (sin internet o GitHub caído), 'llave' (venció o la cambiaron), 'sesion' (hay que volver a entrar), 'espera' (demasiados pedidos), 'permiso' u 'otra' */
 export class Falla extends Error { constructor(tipo, codigo = 0, detalle = '') { super(detalle || tipo); this.tipo = tipo; this.codigo = codigo; } }
 const deRespuesta = (c, m = '') => new Falla(c === 401 ? 'llave' : c === 429 || (c === 403 && /rate limit/i.test(m)) ? 'espera' : c === 403 ? 'permiso' : c >= 500 ? 'red' : 'otra', c, m);
 const cabezas = (con, crudo) => ({ Accept: crudo ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(con ? { Authorization: 'Bearer ' + con } : {}) });
@@ -45,14 +45,6 @@ export function traer(huella, tipo = 'image/webp') {
   return bajados.get(huella);
 }
 const json = async (ruta, ref) => JSON.parse(await (await pedir('GET', `/contents/${ruta}?ref=${ref}`, null, { crudo: true })).text());
-
-// ---------- la clave ----------
-// El enlace lleva la llave cifrada: sin la clave no sirve para nada, y la clave nunca sale del celular.
-const a64 = (u) => btoa(String.fromCharCode(...u)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), de64 = (t) => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
-export const emparejar = (c) => c.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase().replace(/[\s,.-]+/g, '-');           // mayúsculas, acentos y espacios dan igual
-async function deClave(clave, sal) { const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(emparejar(clave)), 'PBKDF2', false, ['deriveKey']); return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: sal, iterations: 600000 }, k, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']); }
-export async function cifrar(texto, clave) { const sal = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), c = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await deClave(clave, sal), new TextEncoder().encode(texto)); return a64(new Uint8Array([1, ...sal, ...iv, ...new Uint8Array(c)])); }
-export async function descifrar(k, clave) { const u = de64(k); if (u[0] !== 1 || u.length < 46) throw new Error('enlace cortado'); return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.slice(17, 29) }, await deClave(clave, u.slice(1, 17)), u.slice(29))); }
 
 // ---------- el catálogo ----------
 // Cada cambio es una operación chica. Se ve al instante, queda anotada en el celular y se guarda en GitHub; si otro guardó en el medio, se vuelve a aplicar sobre lo último.

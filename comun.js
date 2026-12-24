@@ -1,6 +1,6 @@
 // Lo que comparten todas las pantallas: moverse de una a otra, la hoja de abajo, los carteles y los textos.
-import { N, pendientes, alDia, traer } from './nube.js?v=4beda544';
-import { esc } from './formas.js?v=4beda544';
+import { N, pendientes, alDia, traer, sesion } from './nube.js?v=099511a9';
+import { esc } from './formas.js?v=099511a9';
 export { esc };
 export const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)], espera = (ms) => new Promise((r) => setTimeout(r, ms));
 export const app = $('#app'), hoja = $('#hoja');
@@ -43,14 +43,14 @@ let relojCartel = 0, deshace = null;
 export function cartel(texto, deshacer = null) { const c = $('.cartel'); $('p', c).textContent = texto; deshace = deshacer; $('button', c).hidden = !deshacer; c.hidden = false; clearTimeout(relojCartel); relojCartel = setTimeout(() => { c.hidden = true; }, deshacer ? 9000 : 6000); }
 $('.cartel').addEventListener('click', (e) => { if (!e.target.closest('button')) e.currentTarget.hidden = true; });                         // si tapa algo, se toca y se va
 HACER.deshacer = () => { $('.cartel').hidden = true; deshace?.(); deshace = null; };
-export const problema = (e) => ({ red: 'La conexión se cortó. Fijate si hay internet y probá de nuevo.', llave: 'La llave venció o la cambiaron. Pedí un enlace nuevo.', espera: 'Hubo muchos cambios juntos. Probá de nuevo en unos minutos.', permiso: 'Esta llave no tiene permiso para guardar. Avisale a quien te hizo la página.' })[e.tipo] || (e.tipo ? 'No se pudo guardar. Probá de nuevo.' : e.message || 'Algo salió mal. Probá de nuevo.');
+export const problema = (e) => ({ red: 'La conexión se cortó. Fijate si hay internet y probá de nuevo.', llave: `Se venció la conexión con GitHub. ${sesion()?.admin ? 'Renovala en Cuentas.' : 'Avisale a quien te hizo la página.'}`, sesion: 'Hay que iniciar sesión de nuevo.', sinllave: 'Falta terminar de conectar la página. Avisale a quien te la hizo.', espera: 'Hubo muchos cambios juntos. Probá de nuevo en unos minutos.', permiso: 'Esta llave no tiene permiso para guardar. Avisale a quien te hizo la página.' })[e.tipo] || (e.tipo ? 'No se pudo guardar. Probá de nuevo.' : e.message || 'Algo salió mal. Probá de nuevo.');
 /** hace algo con un botón: lo traba, cambia el texto mientras tanto y avisa si falla */
 export async function conBoton(b, mientras, f) { const t = b.innerHTML; b.disabled = true; b.textContent = mientras; try { return await f(); } catch (e) { if (!e.tipo) console.error(e); cartel(problema(e)); return undefined; } finally { if (b.isConnected) { b.disabled = false; b.innerHTML = t; } } }
 
 /** cómo viene lo guardado, en una línea */
 export function estado() {
   const h = pendientes(), c = N.servidor && N.servidor.cuando ? N.servidor.cuando * 1000 : 0, desde = N.desde || c;
-  if (N.marcha === 'llave') return { t: 'La llave venció o la cambiaron. Pedí un enlace nuevo.', ojo: true };
+  if (N.marcha === 'llave') return sesion()?.admin ? { t: 'Se venció la conexión con GitHub.', ojo: true, boton: 'Renovarla', hace: 'cuentas' } : { t: problema({ tipo: 'llave' }), ojo: true };
   if (N.marcha === 'sinred') return { t: h ? 'Sin internet. Lo guardo apenas vuelva.' : 'Sin internet. Esto es lo último que vi.', ojo: true };
   if (N.marcha === 'espera') return { t: 'Hubo muchos cambios juntos. Sigo en unos minutos.', ojo: true };
   if (N.marcha === 'permiso') return { t: 'Esta llave no tiene permiso para guardar. Avisale a quien te hizo la página.', ojo: true };
@@ -61,7 +61,7 @@ export function estado() {
   return { t: N.desde && N.pagina ? 'Guardado. Ya se ve en la página.' : '' };
 }
 let avisado = '';
-export function pintarEstado(quieto = '') { const l = $('.estado', app); if (!l) return; const e = estado(), t = esc(e.t || quieto) + (e.boton ? ` <button type="button" class="enlace" data-hace="empujar">${e.boton}</button>` : ''); if (l.innerHTML !== t) l.innerHTML = t; l.classList.toggle('ojo', !!e.ojo);
+export function pintarEstado(quieto = '') { const l = $('.estado', app); if (!l) return; const e = estado(), t = esc(e.t || quieto) + (e.boton ? ` <button type="button" class="enlace" data-hace="${e.hace || 'empujar'}">${e.boton}</button>` : ''); if (l.innerHTML !== t) l.innerHTML = t; l.classList.toggle('ojo', !!e.ojo);
   if (!pendientes()) avisado = ''; else if (e.ojo && avisado !== e.t && $('.cartel').hidden && l.getBoundingClientRect().bottom < 60) { avisado = e.t; cartel(e.t); }      // está más abajo y esa línea no se ve: se le avisa ahí, una sola vez
 }
 
