@@ -1,7 +1,7 @@
 // Las pantallas para entrar: iniciar sesión, "olvidé mi contraseña" y, para quien administra, las cuentas habilitadas y la conexión con GitHub.
-import { PAGINA, DUENO, REPO, Falla, pedir, sesion, entro, refrescar, enviar } from './nube.js?v=7cda7200';
-import { $, app, esc, PANTALLAS, HACER, mostrar, ir, tope, marcha, falta, preguntar, cartel, problema, conBoton } from './comun.js?v=7cda7200';
-import { entrar, olvido, listar, habilitar, sumar, guardarLlave, pareceCorreo, limpio } from './cuentas.js?v=7cda7200';
+import { PAGINA, DUENO, REPO, Falla, pedir, sesion, entro, refrescar, enviar } from './nube.js?v=b4318b90';
+import { $, app, esc, PANTALLAS, HACER, mostrar, ir, tope, marcha, falta, preguntar, cartel, problema, conBoton } from './comun.js?v=b4318b90';
+import { entrar, olvido, listar, habilitar, sumar, guardarLlave, pareceCorreo, limpio } from './cuentas.js?v=b4318b90';
 
 const quePaso = (e) => ({ intentos: 'Hubo demasiados intentos. Esperá unos minutos y probá de nuevo.', nohabilitado: 'Ese correo no está habilitado.', existe: 'Ese correo ya tenía una cuenta, con otra contraseña. Borrala en Firebase y probá de nuevo.' })[e.tipo] || (e.tipo !== 'cuenta' ? problema(e) : /INVALID_EMAIL|MISSING_EMAIL/.test(e.message) ? 'Ese correo no está bien escrito.' : /WEAK_PASSWORD/.test(e.message) ? 'Esa contraseña es muy corta.' : /DISABLED/.test(e.message) ? 'Ese correo no está habilitado.' : /INVALID_LOGIN|INVALID_PASSWORD|EMAIL_NOT_FOUND/.test(e.message) ? 'El correo o la contraseña no son correctos.' : 'No se pudo. Probá de nuevo en un rato.');
 const campoCorreo = (v = '', auto = 'username') => `<label class="campo"><span>Correo</span><input type="email" name="correo" inputmode="email" autocomplete="${auto}" autocapitalize="none" autocorrect="off" spellcheck="false" value="${esc(v)}"></label>`;

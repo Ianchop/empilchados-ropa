@@ -141,6 +141,22 @@ section+.fin{margin-top:0}
 .r-texto small{display:block;font-weight:500;font-size:14px;line-height:1.3;color:var(--gris);margin-top:3px}
 .r-texto small.ojo{color:#845600;font-weight:600}
 .c-nombre{display:flex;align-items:center;gap:14px;margin-top:10px}
+.ranuras.de-zapa .ranura:first-child{grid-column:1/-1;min-height:264px}
+.ranuras.de-zapa .ranura:first-child .r-foto svg{height:150px}
+.ranuras.de-zapa .r-foto img{object-fit:contain}
+.ranuras.de-zapa .ranura:first-child .r-foto img{height:260px}
+.mal-foto{display:block;width:100%;height:280px;object-fit:contain;margin:18px 0 6px}
+.modelos img{height:92px;width:100%;object-fit:contain}
+.modelos img.es-foto{width:76px;object-fit:cover;border-radius:3px}
+.modelos svg{height:76px;margin:8px 0}
+.modelos small{display:block;margin-top:3px;font-size:14px;font-weight:500;color:var(--gris)}
+.modelos [aria-current]{box-shadow:inset 0 0 0 3px var(--violeta)}
+.es-modelo{display:grid;grid-template-columns:86px minmax(0,1fr) auto;align-items:center;gap:14px;min-height:84px;margin-top:18px;padding:8px 16px 8px 12px;border-radius:var(--r);background:var(--papel)}
+.es-modelo>span{display:grid;place-items:center;height:64px}
+.es-modelo img{height:64px;width:86px;object-fit:contain}
+.es-modelo img.es-foto{width:48px;object-fit:cover;border-radius:3px}
+.es-modelo svg{height:44px;width:86px}
+.es-modelo strong{font-weight:800;line-height:1.2;letter-spacing:-.01em;overflow-wrap:anywhere}
 .opciones{display:grid;grid-template-columns:repeat(var(--n,2),1fr);gap:8px}
 .opciones label{position:relative;display:grid;place-items:center;min-height:52px;padding:8px;border-radius:var(--r);background:var(--papel);box-shadow:inset 0 0 0 2px var(--linea);font-weight:700;font-size:16px;line-height:1.2;text-align:center}
 .opciones input{position:absolute;inset:0;opacity:0}
@@ -157,6 +173,7 @@ details[open]>summary{margin-bottom:10px}
 .lente{position:relative;height:min(118vw,60svh,560px);margin:20px calc(-1*var(--lado)) 0;background:#e6e6e9;overflow:hidden}
 .lente canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
 .lente .espera{position:absolute;inset:0;display:grid;place-items:center;color:var(--gris)}
+.lente.de-zapa{height:min(88vw,48svh,460px)}
 .lente.fija{display:grid;grid-template-columns:1fr 1fr;padding:18px}
 .lente.fija img{width:100%;height:100%;object-fit:contain}
 .lados{display:grid;grid-template-columns:1fr 1fr;margin-top:12px;border-radius:var(--r);box-shadow:inset 0 0 0 2px var(--tinta);overflow:hidden}
@@ -219,6 +236,7 @@ dialog>.enlace{display:block;margin:12px auto 0;text-align:center}
 .piso{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;height:min(196px,21vh);margin-bottom:18px;border-radius:var(--r);background:#c9ccd3}
 .piso svg{height:77%;width:80%;min-height:0}
 .piso img{height:100%;min-height:0;width:100%;object-fit:contain}
+@media (max-height:480px){dialog{max-height:96svh;padding-top:18px;padding-bottom:14px}dialog .piso:has(>.dibujo){display:none}dialog .boton{margin-top:12px}}      /* el celular acostado: sin el dibujo entran los dos botones */
 .consejos{display:grid;gap:9px;margin-top:4px}
 .consejos li{padding-left:18px;position:relative;line-height:1.38}
 .consejos li::before{content:'';position:absolute;left:0;top:.5em;width:7px;height:7px;background:var(--violeta)}

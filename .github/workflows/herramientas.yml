@@ -1,5 +1,5 @@
-# Guarda en GitHub los programas y modelos que usa el motor, para que cada prenda no los tenga que bajar.
-# GitHub borra lo que no se usa en una semana: por eso corre cada cinco días. Si faltan, la prenda se arma igual, con medio minuto más.
+# Guarda en GitHub los programas y modelos que usa el motor, para que cada prenda y cada zapatilla no los tengan que bajar.
+# GitHub borra lo que no se usa en una semana: por eso corre cada cinco días. Si faltan, se arma igual, con un minuto más.
 name: Guardar las herramientas
 on:
   push:
@@ -33,3 +33,41 @@ jobs:
           key: herramientas-${{ hashFiles('motor/celular/nube/herramientas.py', 'motor/celular/nube/requisitos.txt') }}
       - name: Bajando lo que falta
         run: python motor/celular/nube/herramientas.py
+  zapas:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Abriendo el motor
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Ianchop/motor-ropa
+          ssh-key: ${{ secrets.MOTOR_LLAVE }}
+          persist-credentials: false
+          path: motor
+      - name: Preparando Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+      - name: Buscando lo guardado
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: herramientas
+          key: herramientas-${{ hashFiles('motor/celular/nube/herramientas.py', 'motor/celular/nube/requisitos.txt') }}
+      - name: Buscando lo de las zapas
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            herramientas-zapas/py
+            herramientas-zapas/pesos/image_encoder_dinov2
+          key: zapas-${{ hashFiles('motor/celular/nube/herramientas_zapas.py', 'motor/celular/nube/requisitos-zapas.txt', 'motor/zapas/pesos.py') }}
+      - name: Buscando el modelo que inventa la forma
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            herramientas-zapas/pesos/transformer
+            herramientas-zapas/pesos/vae
+          key: zapas-forma-${{ hashFiles('motor/zapas/pesos.py') }}
+      - name: Bajando lo que falta
+        run: |
+          python motor/celular/nube/herramientas.py
+          python motor/celular/nube/herramientas_zapas.py forma

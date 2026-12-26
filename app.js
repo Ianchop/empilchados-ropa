@@ -1,12 +1,12 @@
 // La pantalla del dueño de Empilchados: la ropa que hay, sin stock, precios, talles, eliminar y subir prendas nuevas.
-import { PAGINA, N, entro, vence, sesion, recordar, salir, pendientes, refrescar, enviar, guardar, alCambiar, alDia, mirarPagina, mover, archivosDe, borrarRama, vista } from './nube.js?v=7cda7200';
-import { $, $$, app, hoja, esc, espera, PANTALLAS, HACER, P, mostrar, ir, volver, aCasa, repintar, tope, abrirHoja, cerrarHoja, preguntar, cartel, problema, conBoton, estado, pintarEstado, aPrecio, campoPrecio, campoTexto, ponerFotos, marcha } from './comun.js?v=7cda7200';
-import { abrirPagina, ropa, deClave, esZapa, fotosDe, conFoto, enlace, precioT, tallesT, notaT, ponerStock, talleAgotado, colorAgotado, cambiarTalles, cambiarDato, eliminar, reponer } from './ropa.js?v=7cda7200';
-import { TALLES, ordenar } from './formas.js?v=7cda7200';
-import { B, abrirBorradores, enCamino, filaCamino, mirarNube, hayTrabajo, publicada, tirar } from './subir.js?v=7cda7200';
-import './corregir.js?v=7cda7200';
-import './acceso.js?v=7cda7200';
-import { revisarAcceso } from './cuentas.js?v=7cda7200';
+import { PAGINA, N, entro, vence, sesion, recordar, salir, pendientes, refrescar, enviar, guardar, alCambiar, alDia, mirarPagina, mover, archivosDe, borrarRama, vista } from './nube.js?v=b4318b90';
+import { $, $$, app, hoja, esc, espera, PANTALLAS, HACER, P, mostrar, ir, volver, aCasa, repintar, tope, abrirHoja, cerrarHoja, preguntar, cartel, problema, conBoton, estado, pintarEstado, aPrecio, campoPrecio, campoTexto, ponerFotos, marcha } from './comun.js?v=b4318b90';
+import { abrirPagina, ropa, deClave, esZapa, fotosDe, conFoto, enlace, precioT, tallesT, notaT, ponerStock, talleAgotado, colorAgotado, cambiarTalles, cambiarDato, eliminar, reponer } from './ropa.js?v=b4318b90';
+import { TALLES, ordenar } from './formas.js?v=b4318b90';
+import { B, abrirBorradores, enCamino, filaCamino, mirarNube, hayTrabajo, publicada, tirar } from './subir.js?v=b4318b90';
+import './corregir.js?v=b4318b90';
+import './acceso.js?v=b4318b90';
+import { revisarAcceso } from './cuentas.js?v=b4318b90';
 
 // ---------- la lista ----------
 let filtro = 'todo', busca = '', claves = []; const FILAS = new Map();
@@ -70,8 +70,8 @@ PANTALLAS.prenda = (x) => {
     app.innerHTML = `${tope()}<div class="cuerpo${c.sin ? ' sin' : ''}"><div class="p-fotos">${im}</div><h1 tabindex="-1">${esc(c.nombre)}</h1><p class="estado" role="status"></p>${c.oculta ? `
       <div class="aviso-fuera"><h3>No está en la página</h3><p>La sacaste, pero quedó guardada con su precio y sus talles.</p><button type="button" class="boton" data-hace="reponer" data-k="${c.clave}">Volver a ponerla</button>${c.propia ? `<button type="button" class="boton claro" data-hace="borrar-todo" data-k="${c.clave}">Borrarla del todo</button>` : ''}</div>` : `
       <div class="stock"><div><h3 class="s-titulo"></h3><p class="chica s-texto"></p></div>${llave(c)}</div>
-      ${look ? '' : `<section class="s-talles"></section>${c.colores && c.colores.length > 1 ? '<section class="s-colores"></section>' : ''}<section>${campoPrecio(c.precio)}${campoTexto('nombre', 'Nombre', c.nombre, 60)}${campoTexto('detalle', 'Una línea sobre la prenda', c.detalle, 120)}</section>`}
-      <p><a class="enlace" href="${enlace(c)}" target="_blank" rel="noopener">Verla en la página</a></p>${c.propia ? `<p><button type="button" class="enlace" data-hace="editar" data-id="${c.id}">${c.tipo === 'perchero' ? 'Cambiar fotos y colores, o corregir el 3D' : 'Cambiar las fotos'}</button></p>` : ''}
+      ${look ? '' : `<section class="s-talles"></section>${c.colores && c.colores.length > 1 ? '<section class="s-colores"></section>' : ''}<section>${campoPrecio(c.precio)}${campoTexto('nombre', 'Nombre', c.nombre, 60)}${campoTexto('detalle', `Una línea sobre la ${esZapa(c) ? 'zapa' : 'prenda'}`, c.detalle, 120)}</section>`}
+      <p><a class="enlace" href="${enlace(c)}" target="_blank" rel="noopener">Verla en la página</a></p>${c.propia ? `<p><button type="button" class="enlace" data-hace="editar" data-id="${c.id}">${c.tipo === 'perchero' ? 'Cambiar fotos y colores, o corregir el 3D' : c.d3 ? 'Cambiar las fotos, o corregir el 3D' : c.tipo === 'zapas' ? 'Cambiar las fotos, o pasarla a 3D' : 'Cambiar las fotos'}</button></p>` : ''}
       <div class="fin"><button type="button" class="enlace" data-hace="eliminar" data-k="${c.clave}">Eliminar de la página</button></div>`}</div>`;
     huella = `${c.oculta}${f.join()}`; vivo();
   };
@@ -104,7 +104,7 @@ HACER['borrar-todo'] = async (d) => {
 export function elegirTalles(forma, tiene, listo) {
   let l = [...tiene]; const base = TALLES[forma];
   const chips = () => { $('.talles', hoja).innerHTML = [...base, ...l.filter((t) => !base.includes(t))].map((t) => `<button type="button" data-t="${esc(t)}" aria-pressed="${l.includes(t)}">${esc(t)}</button>`).join(''); };
-  abrirHoja(`<h2 id="h-titulo">Talles que hay</h2><p class="chica" style="margin-bottom:16px">Marcá todos los que trabajás de esta prenda.</p><div class="talles elige"></div><label class="campo" style="margin-top:20px"><span>Otro talle</span><input type="text" maxlength="6" autocomplete="off" autocapitalize="characters" enterkeyhint="done" placeholder="4XL"></label><button type="button" class="boton" data-listo>Listo</button>`); chips();
+  abrirHoja(`<h2 id="h-titulo">Talles que hay</h2><p class="chica" style="margin-bottom:16px">Marcá todos los que trabajás de esta ${forma === 'zapatilla' ? 'zapa' : 'prenda'}.</p><div class="talles elige"></div><label class="campo" style="margin-top:20px"><span>Otro talle</span><input type="text" maxlength="6" autocomplete="off" autocapitalize="characters" enterkeyhint="done" placeholder="4XL"></label><button type="button" class="boton" data-listo>Listo</button>`); chips();
   const otro = $('input', hoja), suma = () => { const t = otro.value.replace(/[<>"]/g, '').trim().slice(0, 6); if (t && !l.includes(t)) { l.push(t); chips(); } otro.value = ''; };
   $('.talles', hoja).onclick = (e) => { const b = e.target.closest('button'); if (!b) return; const t = b.dataset.t; l = l.includes(t) ? l.filter((q) => q !== t) : [...l, t]; b.setAttribute('aria-pressed', l.includes(t)); };
   otro.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); suma(); } }; otro.onblur = suma; $('[data-listo]', hoja).onclick = () => { suma(); cerrarHoja(); listo(ordenar(l, forma)); };

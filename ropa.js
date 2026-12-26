@@ -1,6 +1,6 @@
 // La ropa del local: la fija de la página, más lo que se cambia desde acá. Usa la misma cuenta que la página (catalogo.js), así las dos ven lo mismo.
-import { PAGINA, RAIZ, vista, guardar } from './nube.js?v=7cda7200';
-import { pesos, yla } from './comun.js?v=7cda7200';
+import { PAGINA, RAIZ, vista, guardar } from './nube.js?v=b4318b90';
+import { pesos, yla } from './comun.js?v=b4318b90';
 const guion = (src) => new Promise((si, no) => { const s = document.createElement('script'); s.src = src; s.onload = si; s.onerror = () => no(Object.assign(new Error('red'), { tipo: 'red' })); document.head.append(s); });
 let J = null, base = null, de = '', R = { lista: [], mapa: new Map() };
 export async function abrirPagina() {

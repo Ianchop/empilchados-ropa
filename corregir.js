@@ -1,11 +1,11 @@
 // Corregir una prenda con el dedo: mover los puntos, arreglar el recorte, girar la foto y encuadrar las que van sin 3D.
-import { traer } from './nube.js?v=7cda7200';
-import { $, $$, app, hoja, esc, PANTALLAS, HACER, P, volver, aCasa, abrirHoja, cerrarHoja, cartel } from './comun.js?v=7cda7200';
-import { B, C, color, borradorDe, corregido, irDe } from './subir.js?v=7cda7200';
-import { dibujo, forma, puntosDe, guias, dondeVa } from './formas.js?v=7cda7200';
-import { encuadrar } from './fotos.js?v=7cda7200';
+import { traer } from './nube.js?v=b4318b90';
+import { $, $$, app, hoja, esc, PANTALLAS, HACER, P, volver, aCasa, abrirHoja, cerrarHoja, cartel } from './comun.js?v=b4318b90';
+import { B, C, color, borradorDe, corregido, irDe, ladosDe, laFoto } from './subir.js?v=b4318b90';
+import { dibujo, forma, puntosDe, guias, dondeVa } from './formas.js?v=b4318b90';
+import { encuadrar } from './fotos.js?v=b4318b90';
 
-const res = (id) => C.get(id)?.res, fotoRes = (id, k, lado) => res(id)?.fotos?.[k]?.[lado], cl = (v, a, b) => Math.min(b, Math.max(a, v)), DE = { frente: 'adelante', espalda: 'atrás' };
+const res = (id) => C.get(id)?.res, fotoRes = (id, k, lado) => res(id)?.fotos?.[k]?.[lado], cl = (v, a, b) => Math.min(b, Math.max(a, v));
 const topeListo = (hace) => `<header class="tope"><button type="button" data-hace="volver">Cancelar</button><button type="button" data-hace="${hace}">Listo</button></header>`;
 
 // ---------- qué foto se arregla ----------
@@ -19,6 +19,10 @@ function arreglar(d, que, k, lado) {
   if (que === 'puntos' && color(d, k)[lado].pistas && JSON.stringify(color(d, k)[lado].pistas) !== JSON.stringify(C.get(d.id).pedido.colores.find((c) => c.k === k)?.[lado]?.pistas || undefined)) return cartel('Primero armala de nuevo con el recorte que cambiaste. Después movés los puntos.');
   if (!f || f.estado !== 'lista') return HACER['a-fotos'](); irDe(que, { id: d.id, k, lado });
 }
+HACER['recorte-zapa'] = async () => {                                                                        // de una zapatilla puede haber hasta tres fotos
+  const d = await borradorDe(P.id), l = ladosDe(d).filter((q) => fotoRes(d.id, '1', q)?.estado === 'lista'); if (l.length < 2) return arreglar(d, 'recorte', '1', l[0] || 'costado');
+  abrirHoja(`<h2 id="h-titulo">¿En qué foto?</h2><ul class="arreglos">${l.map((q) => `<li><button type="button" data-q="${q}">${laFoto(q).replace('l', 'L')}</button></li>`).join('')}</ul>`); for (const b of $$('[data-q]', hoja)) b.onclick = () => { cerrarHoja(); arreglar(d, 'recorte', '1', b.dataset.q); };
+};
 HACER.espalda = async () => {
   const d = await borradorDe(P.id), con = d.colores.filter((c) => fotoRes(d.id, c.k, 'espalda')?.estado === 'lista');
   if (!con.length) {
@@ -93,6 +97,6 @@ PANTALLAS.encuadre = (x) => {
   cu.addEventListener('pointermove', (v) => { const t = toques.get(v.pointerId); if (!t) return; const dx = v.clientX - t.x, dy = v.clientY - t.y; t.x = v.clientX; t.y = v.clientY; if (toques.size === 2 && g) acercar(g.z * entre() / Math.max(20, g.d)); else if (toques.size === 1) correr(dx, dy); });
   const fin = (v) => { toques.delete(v.pointerId); g = null; }; cu.addEventListener('pointerup', fin); cu.addEventListener('pointercancel', fin); ra.oninput = () => acercar(+ra.value);
   const ojo = new ResizeObserver(pintar); ojo.observe(cu);
-  listos.encuadre = async (b) => { b.disabled = true; const r = await encuadrar(f.blob, e).catch(() => null); if (!r) { b.disabled = false; return cartel('No pude recortar la foto. Probá con otra.'); } f.enc = { dx: e.dx, dy: e.dy, zoom: e.zoom }; f.mini = r.mini; const { cajon } = await import('./nube.js?v=7cda7200'); await cajon.guardar(d); volver(); };
+  listos.encuadre = async (b) => { b.disabled = true; const r = await encuadrar(f.blob, e).catch(() => null); if (!r) { b.disabled = false; return cartel('No pude recortar la foto. Probá con otra.'); } f.enc = { dx: e.dx, dy: e.dy, zoom: e.zoom }; f.mini = r.mini; const { cajon } = await import('./nube.js?v=b4318b90'); await cajon.guardar(d); volver(); };
   pintar(); return { alIrse() { ojo.disconnect(); URL.revokeObjectURL(u); listos.encuadre = null; } };
 };

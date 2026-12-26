@@ -48,12 +48,12 @@ const json = async (ruta, ref) => JSON.parse(await (await pedir('GET', `/content
 
 // ---------- el catálogo ----------
 // Cada cambio es una operación chica. Se ve al instante, queda anotada en el celular y se guarda en GitHub; si otro guardó en el medio, se vuelve a aplicar sobre lo último.
-//   { q: 'estado', k: clave, d: { campo: valor (null = como estaba) } }     { q: 'poner', k: clave, p: prenda }     { q: 'sacar', k: clave, id }     { q: 'tocar' }
+//   { q: 'estado', k: clave, d: { campo: valor (null = como estaba) } }     { q: 'poner', k: clave, p: prenda, m: modelo de zapatilla que queda guardado }     { q: 'sacar', k: clave, id }     { q: 'tocar' }
 export function aplicar(cat, ops) {
   const c = structuredClone(cat || {}); c.version ||= 0; c.nuevas ||= []; c.estado ||= {};
   for (const o of ops) {
     if (o.q === 'estado') { const e = { ...c.estado[o.k] }; for (const [k, v] of Object.entries(o.d)) { if (v === null) delete e[k]; else e[k] = v; } if (Object.keys(e).length) c.estado[o.k] = e; else delete c.estado[o.k]; }
-    if (o.q === 'poner') { const i = c.nuevas.findIndex((x) => x.id === o.p.id), p = { ...o.p, en: c.version + 1 }, e = { ...c.estado[o.k] }; if (i < 0) c.nuevas.unshift(p); else c.nuevas[i] = p; for (const k of ['nombre', 'precio', 'talles', 'detalle', 'oculta']) delete e[k]; if (Object.keys(e).length) c.estado[o.k] = e; else delete c.estado[o.k]; }
+    if (o.q === 'poner') { const i = c.nuevas.findIndex((x) => x.id === o.p.id), p = { ...o.p, en: c.version + 1 }, e = { ...c.estado[o.k] }; if (i < 0) c.nuevas.unshift(p); else c.nuevas[i] = p; if (o.m) c.modelos = [o.m, ...(c.modelos || []).filter((x) => x.id !== o.m.id)]; for (const k of ['nombre', 'precio', 'talles', 'detalle', 'oculta']) delete e[k]; if (Object.keys(e).length) c.estado[o.k] = e; else delete c.estado[o.k]; }
     if (o.q === 'sacar') { c.nuevas = c.nuevas.filter((x) => x.id !== o.id); delete c.estado[o.k]; }
   }
   return c;
@@ -111,22 +111,24 @@ export async function mirarPagina() { try { const r = await fetch(RAIZ + 'catalo
 export const alDia = () => !ops.length && !!N.servidor && N.pagina >= (N.servidor.version || 0);
 
 // ---------- las prendas que se están armando: cada una tiene su rama ----------
-export const ramas = async () => (await pedir('GET', '/git/matching-refs/heads/carga/')).map((r) => ({ id: r.ref.replace('refs/heads/carga/', ''), sha: r.object.sha })).filter((r) => /^n[a-z0-9]{5,12}$/.test(r.id));
+const DONDE = new Map(), rama = (id) => `${DONDE.get(id) || 'carga'}/${id}`;                                  // la ropa va en carga/ y las zapatillas en zapa/: GitHub arma cada una con lo suyo
+export const vaEn = (id, tipo) => { DONDE.set(id, tipo === 'zapatilla' ? 'zapa' : 'carga'); };
+export const ramas = async () => (await pedir('GET', '/git/matching-refs/heads/')).map((r) => [r.ref.match(/^refs\/heads\/(carga|zapa)\/(n[a-z0-9]{5,12})$/), r.object.sha]).filter(([m]) => m).map(([m, sha]) => { DONDE.set(m[2], m[1]); return { id: m[2], sha }; });
 export async function leerCarga(id, sha) { const [pedido, res] = await Promise.all([json(`cargas/${id}/pedido.json`, sha), json(`cargas/${id}/resultado.json`, sha).catch((e) => { if (e.codigo === 404) return null; throw e; })]); return { id, sha, pedido, res: res && res.vuelta === pedido.vuelta ? res : null }; }
 export async function mandarCarga(id, pedido, fotos) {
   const cab = (await pedir('GET', '/git/ref/heads/main')).object.sha, com = await pedir('GET', '/git/commits/' + cab), arbol = await pedir('POST', '/git/trees', { base_tree: com.tree.sha, tree: [{ path: `cargas/${id}/pedido.json`, mode: '100644', type: 'blob', content: JSON.stringify(pedido) }, ...fotos.map(([n, sha]) => ({ path: `cargas/${id}/${n}`, mode: '100644', type: 'blob', sha }))] });
-  const c = await pedir('POST', '/git/commits', { message: 'Fotos de una prenda', tree: arbol.sha, parents: [cab], author: FIRMA, committer: FIRMA }); await ponerRama(id, c.sha, pedido.vuelta > 1); return c.sha;
+  vaEn(id, pedido.tipo); const c = await pedir('POST', '/git/commits', { message: 'Fotos de una prenda', tree: arbol.sha, parents: [cab], author: FIRMA, committer: FIRMA }); await ponerRama(id, c.sha, pedido.vuelta > 1); return c.sha;
 }
 export async function ponerRama(id, sha, esta) {                                                                  // esta: ya se sabe que la rama existe, así que se prueba primero cambiarla
-  const nueva = () => pedir('POST', '/git/refs', { ref: 'refs/heads/carga/' + id, sha }), cambia = () => pedir('PATCH', '/git/refs/heads/carga/' + id, { sha, force: true });
+  const nueva = () => pedir('POST', '/git/refs', { ref: 'refs/heads/' + rama(id), sha }), cambia = () => pedir('PATCH', '/git/refs/heads/' + rama(id), { sha, force: true });
   try { await (esta ? cambia() : nueva()); } catch (e) { if (e.codigo !== 422 && e.codigo !== 404) throw e; await (esta ? nueva() : cambia()); }
 }
 /** las fotos que ya están guardadas en la rama de una prenda: nombre -> huella */
 export async function fotosDe(id, sha) { const a = await pedir('GET', `/git/trees/${sha}?recursive=1`), d = `cargas/${id}/`; return new Map(a.tree.filter((x) => x.type === 'blob' && x.path.startsWith(d) && /^[\w-]+\.jpg$/.test(x.path.slice(d.length))).map((x) => [x.path.slice(d.length), x.sha])); }
-export const borrarRama = (id) => pedir('DELETE', '/git/refs/heads/carga/' + id).catch((e) => { if (![404, 422].includes(e.codigo)) throw e; });
+export const borrarRama = (id) => pedir('DELETE', '/git/refs/heads/' + rama(id)).catch((e) => { if (![404, 422].includes(e.codigo)) throw e; });
 /** en qué paso va la nube con esa prenda */
 export async function corrida(id, sha) {
-  const l = (await pedir('GET', `/actions/runs?branch=carga/${id}&per_page=5`)).workflow_runs, r = l.find((x) => x.head_sha === sha); if (!r) return { estado: 'cola', paso: '' };
+  const l = (await pedir('GET', `/actions/runs?branch=${rama(id)}&per_page=5`)).workflow_runs, r = l.find((x) => x.head_sha === sha); if (!r) return { estado: 'cola', paso: '' };
   if (r.status === 'completed') return { estado: 'fin', bien: r.conclusion === 'success', paso: '' }; if (r.status !== 'in_progress') return { estado: 'cola', paso: '', inicio: Date.parse(r.created_at) };
   const j = (await pedir('GET', `/actions/runs/${r.id}/jobs`)).jobs[0], p = ((j && j.steps) || []).find((s) => s.status === 'in_progress'); return { estado: 'anda', paso: p ? p.name : '', inicio: Date.parse(r.created_at) };
 }

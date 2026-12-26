@@ -24,7 +24,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Preparando la carpeta
-        run: rm -rf .git .github README.md
+        run: rm -rf .git .github README.md formas
       - name: Preparando la página
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - name: Juntando los archivos

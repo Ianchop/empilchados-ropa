@@ -1,26 +1,32 @@
 // Los dibujos de cada prenda, los consejos para la foto y los puntos que se pueden corregir.
-import { DIBUJOS } from './dibujos.js?v=7cda7200';
-import { TIPOS } from './tipos.js?v=7cda7200';
+import { DIBUJOS } from './dibujos.js?v=b4318b90';
+import { TIPOS } from './tipos.js?v=b4318b90';
 export const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 export const forma = (d) => TIPOS[d.tipo].forma;
 export const TALLES = { arriba: ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', 'Único'], pantalon: ['34', '36', '38', '40', '42', '44', '46', '48', '50', '52'], zapatilla: ['34', '35', '36', '37', '38', '39', '40', '41', '42', '43', '44', '45'] };
 export const ordenar = (l, f) => { const o = TALLES[f] || []; return [...l].sort((a, b) => (o.indexOf(a) + 1 || 99) - (o.indexOf(b) + 1 || 99) || a.localeCompare(b, 'es', { numeric: true })); };
 
 const clave = (d) => (forma(d) === 'arriba' ? `arriba-${d.mangas}-${d.cuello}` : d.tipo);
-export function dibujo(d, { atras = false, punto = null, hilo = null } = {}) {
-  const b = DIBUJOS[clave(d)], l = [];
+const TALON = { caja: [6, 5, 40, 52], borde: 'M10.5 44.5C9.6 36 11.6 28 13.4 20C14.6 13.6 17.4 9.4 26 9.2C34.6 9.4 37.4 13.6 38.6 20C40.4 28 42.4 36 41.5 44.5C43.4 47 43 53 38.6 53H13.4C9 53 8.6 47 10.5 44.5Z', lineas: ['M10.5 44.5H41.5', 'M16.6 12.4C19.4 18.4 32.6 18.4 35.4 12.4', 'M18.6 44.5C17.8 35.5 19.2 28.5 21.6 23.6H30.4C32.8 28.5 34.2 35.5 33.4 44.5', 'M23.6 16.6V23.6', 'M28.4 16.6V23.6'] };      // la zapa vista de atrás
+/** lado: de una zapatilla, qué foto se le va a sacar ('costado', 'otro' o 'atras') */
+export function dibujo(d, { atras = false, lado = '', punto = null, hilo = null } = {}) {
+  const b = lado === 'atras' ? TALON : DIBUJOS[clave(d)], l = [];
   if (atras && forma(d) === 'arriba') l.push(b.lineas[0], b.lineas[1], b.lineas[2], ...(d.mangas === 'sin' ? [] : [b.lineas[3], b.lineas[4]]));
   else { l.push(...b.lineas); if (d.tipo === 'campera' && b.entero) l.push(b.entero); else if (b.medio) l.push(b.medio); if (b.bolsillo) l.push(b.bolsillo); }
   const c = (p, r, k) => `<circle cx="${p[0]}" cy="${p[1]}" r="${r}"${k ? ` class="${k}"` : ''}/>`;
   let x = `<path class="borde" d="${b.borde}"/>${l.map((p) => `<path d="${p}"/>`).join('')}${((!atras && b.botones) || []).map((p) => c(p, 1)).join('')}`;
   if (hilo !== null) x += `<path class="hilo" d="${b.borde}" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${100 - 100 * hilo}"/>`;
   if (punto) x += c(punto, .07 * Math.max(b.caja[2], b.caja[3]), 'marca-punto');
+  if (lado === 'otro') x = `<g transform="translate(${2 * b.caja[0] + b.caja[2]} 0) scale(-1 1)">${x}</g>`;
   return `<svg class="dibujo" viewBox="${b.caja.join(' ')}" aria-hidden="true">${x}</svg>`;
 }
 export const CONSEJOS = {
   arriba: ['Estirala en el piso o sobre la cama, sola y sin percha.', 'Abrí las mangas: entre cada manga y el cuerpo se tiene que ver el piso.', 'Sacá la foto desde arriba, derecha, con la prenda entera y un poco de piso alrededor.', 'Que el piso sea liso y de otro color, con luz pareja y sin flash.'],
   pantalon: ['Estiralo en el piso o sobre la cama, solo y con el cierre abrochado.', 'Separá un poco las piernas: entre las dos se tiene que ver el piso.', 'Sacá la foto desde arriba, derecha, con el pantalón entero y un poco de piso alrededor.', 'Que el piso sea liso y de otro color, con luz pareja y sin flash.'],
   zapatilla: ['De costado y entera, con el celular parado.', 'Con luz pareja y sin flash.', 'Que atrás no haya nada que distraiga.'],
+  costado: ['Una sola zapa, apoyada en el piso o en una mesa. Sin la mano, sin la otra al lado y sin etiquetas colgando.', 'El celular parado, a la altura de la zapa y justo de costado.', 'Que entre entera, con un poco de aire alrededor.', 'Sobre algo liso, con luz pareja y sin flash.'],
+  otro: ['Dala vuelta, apoyala igual y sacale la foto del otro costado.', 'Si no la sacás, ese lado sale igual al primero.'],
+  atras: ['Ponete justo detrás del talón, con el celular a la altura de la zapa.', 'Si no la sacás, el talón lo completo con lo que se ve de costado.'],
 };
 const NOMBRE = {
   arriba: { N: (d) => (d.cuello === 'capucha' ? 'Donde la capucha toca el hombro' : d.cuello === 'redondo' ? 'Punta del cuello, sobre el hombro' : 'Punta de arriba del cuello'), J: (d) => (d.mangas === 'sin' ? 'Punta del hombro' : 'Donde el cuello toca el hombro'), CO: () => 'Puño, punta de afuera', CI: () => 'Puño, punta de adentro', A: () => 'Axila', H: () => 'Esquina de abajo' },
